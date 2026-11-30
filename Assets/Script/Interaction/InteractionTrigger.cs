@@ -7,6 +7,9 @@
 
 public class InteractionTrigger : MonoBehaviour
 {
+	[Tooltip("상호작용 프롬프트(말풍선)를 띄울 기준 위치. 비우면 자기 위치. 루트가 발밑인 대상(NPC 등)은 머리 위치의 자식을 지정")]
+	[SerializeField] private Transform _promptAnchor;
+
 	private IInteractable interactable;
 	private bool isEnabled = true;
 	private bool playerInRange = false;
@@ -49,7 +52,7 @@ public class InteractionTrigger : MonoBehaviour
 				
 				if (UIManager.Instance != null)
 				{
-					UIManager.Instance.ShowPrompt(controller.GetInteractionMessage(), transform);
+					UIManager.Instance.ShowPrompt(controller.GetInteractionMessage(), _promptAnchor != null ? _promptAnchor : transform);
 				}
 			}
 

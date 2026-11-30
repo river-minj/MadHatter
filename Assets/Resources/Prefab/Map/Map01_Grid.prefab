@@ -200,6 +200,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3adbced3fe99ccf479445a513d682543, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InteractionTrigger
+  _promptAnchor: {fileID: 0}
 --- !u!1 &2014020801342042739
 GameObject:
   m_ObjectHideFlags: 0
@@ -948,10 +949,11 @@ Transform:
   m_GameObject: {fileID: 3552818620777172256}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -5.54, y: 1.7, z: 0}
+  m_LocalPosition: {x: -5.54, y: 1.35, z: 0}
   m_LocalScale: {x: 0.7, y: 0.7, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 5789008711694024882}
   m_Father: {fileID: 1126364230685963629}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &4793991252690665688
@@ -1040,6 +1042,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3adbced3fe99ccf479445a513d682543, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _promptAnchor: {fileID: 5789008711694024882}
 --- !u!58 &2468623980045202689
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -1074,7 +1077,7 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
+  m_Offset: {x: 0, y: 0.5}
   m_Radius: 0.49999997
 --- !u!210 &7639619391359507850
 SortingGroup:
@@ -1181,6 +1184,37 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _boundsCollider: {fileID: 4563801167309894617}
+--- !u!1 &4403534142383865466
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6678074267107913118}
+  m_Layer: 0
+  m_Name: PromptAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6678074267107913118
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4403534142383865466}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3015830856788431884}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4500603554566235400
 GameObject:
   m_ObjectHideFlags: 0
@@ -1323,6 +1357,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3adbced3fe99ccf479445a513d682543, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InteractionTrigger
+  _promptAnchor: {fileID: 0}
 --- !u!1 &6458599128902733657
 GameObject:
   m_ObjectHideFlags: 0
@@ -7198,6 +7233,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5973768365375489009}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7428015796011132790
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5789008711694024882}
+  m_Layer: 0
+  m_Name: PromptAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5789008711694024882
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7428015796011132790}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8368048730324360130}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8349968510397593439
 GameObject:
   m_ObjectHideFlags: 0
@@ -7259,10 +7325,11 @@ Transform:
   m_GameObject: {fileID: 8508910059039692758}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2.32, y: 1.72, z: 0}
+  m_LocalPosition: {x: 2.32, y: 1.37, z: 0}
   m_LocalScale: {x: 0.7, y: 0.7, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 6678074267107913118}
   m_Father: {fileID: 1126364230685963629}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &5909783673206212801
@@ -7351,6 +7418,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3adbced3fe99ccf479445a513d682543, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _promptAnchor: {fileID: 6678074267107913118}
 --- !u!58 &8319849119404336568
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -7385,7 +7453,7 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
+  m_Offset: {x: 0, y: 0.5}
   m_Radius: 0.49999997
 --- !u!210 &6794650501770646626
 SortingGroup:
