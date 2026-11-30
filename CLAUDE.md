@@ -93,7 +93,17 @@ Sorting Layer (위 → 아래 = 먼저 → 나중에 그려짐):
 - 바닥(Ground/Road)을 `Character`와 같은 레이어에 두지 말 것 — 캐릭터와 Y-Sort되어 바닥 아래로 들어감
 - Sorting Layer는 이름이 같아도 재생성 시 uniqueID가 바뀜 → 레이어 삭제/재생성 후 참조하던 렌더러·Canvas 재지정 필요
 
-현재 적용 상태: `SortingGroup` 적용 = `Player_new`, `Companion001`, `Companion002`, Map01/Map03 NPC. 적(`Enemy`, `Enemy_Goblin`, `Enemy_Slime`)은 미적용 — 스프라이트 피벗이 중앙이라 루트 = 몸 중앙이므로 SortingGroup만 붙여서는 효과 없음. 예정 작업: Sprite Editor에서 피벗을 발 위치(Custom)로 변경 → 콜라이더 offset·`HealthBarCanvas`·자식 오브젝트 위치 보정 → 루트에 SortingGroup 추가.
+현재 적용 상태 (정렬 작업 완료, 2026-11-30): 모든 캐릭터의 **루트 = 발밑**, 루트에 `SortingGroup`(Character, 0)
+- 플레이어 `Player_new`, 동료 `Companion001/002`: Spine, 루트가 원래 발밑
+- 적 `Enemy`, `Enemy_Slime`, `Enemy_Goblin`: 스프라이트 피벗을 발 위치로 변경 — 슬라임 `slime_blue_front/side` (0.5, 0), 고블린 `spr_idle/attack/hurt_strip*` (0.5, 0.390625)
+- NPC (Map01 `NPC_1`·`NPC_2`, Map03 `NPC_1`): `char_19`/`char_10`/`char_30` 피벗 (0.5, 0)
+- 모든 맵 렌더러가 규칙대로 배치됨 (바닥 Background, 장식·캐릭터 Character). `Default`는 렌더러가 꺼진 `Walls`만 남음, `Overlay`는 현재 사용처 없음
+
+피벗을 바꿀 때 절차 (적/NPC 작업에서 사용):
+1. **재슬라이스 없이 피벗만 변경** (`ISpriteEditorDataProvider`로 SpriteRect의 pivot/alignment만 수정) → spriteID 유지, 애니메이션 클립 참조 보존. Slice를 다시 하면 Missing 프레임 위험
+2. 피벗 Y = 투명하지 않은 가장 아래 픽셀 줄(발). 프레임마다 발 높이가 다르면(점프 등) 땅에 닿은 프레임 기준으로 **전 프레임 동일 값** — 프레임별로 다르게 주면 점프 동작이 사라짐. X는 0.5 유지 (`flipX`가 피벗 기준으로 뒤집으므로 중앙이 아니면 방향 전환 시 그림이 튐)
+3. 그림이 위로 `d`만큼 올라가므로 루트 기준 데이터를 보정: 콜라이더 offset +d, 머리 위 UI(`HealthBarCanvas` 등) +d, 맵 배치 루트 −d (화면상 위치 유지). 순찰 포인트 등 자식은 루트와 함께 이동하므로 보정 불필요
+4. 상호작용 말풍선은 루트가 아니라 `InteractionTrigger._promptAnchor`(머리 쪽 자식 `PromptAnchor`)를 기준으로 표시 — 비우면 자기 위치 사용 (드롭 아이템 등)
 
 **스크립트 정렬 → 엔진 정렬로 바꾼 이유** (2026-11-24):
 - 기존: `ObjectSortingOrder`가 `LateUpdate`에서 `sortingOrder = -(y × 100)`을 매 프레임 계산 (캐릭터/NPC에 부착)
@@ -119,12 +129,15 @@ Sorting Layer (위 → 아래 = 먼저 → 나중에 그려짐):
 - `_linkedQuestId`: `QuestManager.IsQuestCompleted()` true이면 리스폰 중단 (퀘스트 완료 후 적 재등장 방지).
 - 타입별 적 프리팹(`Enemy_Slime`, `Enemy_Goblin`)에 `EnemyId` + `EnemyRespawner` 설정을 내장 → 리스폰으로 생성된 인스턴스도 동일 설정 유지.
 
-현재 배치 (`Map01_Grid`):
+현재 배치 (`Map01_Grid`, 위치 = 루트 = 발밑):
 
-| 프리팹 | EnemyId | 연결 퀘스트 | 위치 |
-|---|---|---|---|
-| `Enemy_Slime.prefab` | E_001 | QST_002 | (5.47, 4.58) |
-| `Enemy_Goblin.prefab` | E_002 | QST_004 | (-5.00, -4.00) |
+| 오브젝트 | 프리팹 | EnemyId | 연결 퀘스트 | 위치 |
+|---|---|---|---|---|
+| `Enemy_Slime` | `Enemy_Slime.prefab` | E_001 | QST_002 | (5.49, 4.74) |
+| `Enemy_Goblin` | `Enemy_Goblin.prefab` | E_002 | QST_004 | (7.91, -5.78) |
+| `Enemy_Goblin (1)` | `Enemy_Goblin.prefab` | E_002 | QST_004 | (4.04, -2.73) |
+
+`Enemy.prefab`은 어디에서도 사용하지 않음 (슬라임 스프라이트를 쓰는 초기 베이스).
 
 ### 퀘스트 시스템
 
@@ -217,6 +230,8 @@ TableData 클래스는 엑셀 행과 1:1 매핑 (원본), 게임용 데이터 �
 - 매니저 간 단순 메서드 호출은 허용, 내부 데이터 직접 조작은 금지
 - NPC는 맵 프리팹에 직접 배치, Inspector에서 _npcId만 입력, 데이터는 NpcDatabase에서 지연 초기화로 조회
 - NPC 상호작용 우선순위: Talk 퀘스트 타겟 → 퀘스트 제공자 → 상점(_shopId) → 기본 대화
+- NPC 상호작용 범위는 트리거 콜라이더(통과 차단 아님). 상점 NPC처럼 카운터 너머까지 닿아야 하면 콜라이더를 아래로 길게 설정
+- 상호작용 말풍선(`NPCPromptUI`)은 화면 위로 넘치면 넘친 만큼만 내림 (NPC 아래로 뒤집지 않음 — 카메라 Lerp 지연 중 위/아래로 튀는 문제 방지). 패널 높이는 캔버스 스케일을 곱해 픽셀로 비교
 - 상점 NPC는 NpcTableData._shopId에 shopId 입력, ShopDatabase에서 상품 목록 조회
 - ShopManager는 유한 재고(_stockMap)만 저장 — 무한 재고(-1)는 저장 불필요, 엑셀 값 그대로 사용
 - ShopManager 저장 트리거는 OnShopStockChanged 이벤트로 통일 (GameManager가 구독) — 다른 매니저와 동일한 패턴
@@ -230,6 +245,9 @@ TableData 클래스는 엑셀 행과 1:1 매핑 (원본), 게임용 데이터 �
 - 전투는 AutoAttack 컴포넌트 기반 — 플레이어/동료 코드 수정 없이 Inspector에서 추가
 - ATK의 단일 소유자는 PlayerInfoManager (기본 _baseAtk + 장비 보정 합산)
 - AutoAttack.GetFinalDamage(): Player → PlayerInfoManager.Atk 참조, 동료 → Inspector _attackDamage 사용
+- 근접 공격 판정은 `CombatDistance.GetGap`(콜라이더 가장자리 간격) ≤ `_meleeGap`(기본 0.15)으로 통일 — `EnemyFSM`/`EnemyAttackState`와 `AutoAttack`이 같은 함수 사용. 루트 거리로 판정하면 세로로 긴 플레이어 콜라이더 때문에 위쪽 접근 시 공격이 안 나감. 감지/추적 전환/범위 이탈은 루트 거리 유지
+- 동료는 펫 컨셉이라 콜라이더/Rigidbody 없음 (충돌·피격 없음, 플레이어 사망 = 동료 사망). `CombatDistance`가 동료는 발 위치 ↔ 적 콜라이더 최근접점으로 계산
+- 꺾인 길에서 적이 추적하지 못함 (직선 추적만 함) — `MapPathfinder`(A*, 미연결·미커밋) 연결 예정. 연결 시 `_wallsTilemap`을 Walls로 직접 지정 필수 (비우면 첫 Tilemap=Ground를 잡음)
 - HudUI는 독립 동작 (UIManager 미등록, 항시 표시, Start/OnDestroy에서 이벤트 구독/해제)
 - 퀘스트 목표 대상 매칭은 _targetId 필드로 통일 (Talk=NPC ID, Kill=Enemy ID, Explore=Location ID)
 - 적은 맵 프리팹에 직접 배치, "Enemy" 레이어 필수
