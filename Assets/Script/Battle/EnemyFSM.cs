@@ -6,8 +6,8 @@ public class EnemyFSM : MonoBehaviour
 	[Header("감지/공격 범위")]
 	[SerializeField] private float _detectRange = 7f;
 	[SerializeField] private float _attackRange = 1.5f;
-	[Tooltip("실제로 공격 애니메이션이 발동되는 근접 거리. AttackRange보다 작아야 하며, 이 거리까지 다가간 후에 공격함")]
-	[SerializeField] private float _meleeRange = 0.6f;
+	[Tooltip("실제로 공격이 발동되는 콜라이더 간격(가장자리 사이 거리). 이 값 이하로 몸이 가까워지면 공격함. 접근 방향과 무관")]
+	[SerializeField] private float _meleeGap = 0.15f;
 
 	[Header("이동")]
 	[SerializeField] private float _moveSpeed = 2f;
@@ -26,7 +26,7 @@ public class EnemyFSM : MonoBehaviour
 	// 공유 데이터 (State에서 읽기용)
 	public float DetectRange => _detectRange;
 	public float AttackRange => _attackRange;
-	public float MeleeRange => _meleeRange;
+	public float MeleeGap => _meleeGap;
 	public float MoveSpeed => _moveSpeed;
 	public int AttackDamage => _attackDamage;
 	public float AttackCooldown => _attackCooldown;
@@ -48,9 +48,14 @@ public class EnemyFSM : MonoBehaviour
 	private IEnemyState _currentState;
 	public IDamageable TargetDamageable { get; private set; }
 
+	// 근접 판정용 콜라이더 (CombatDistance.GetGap)
+	private Collider2D _selfCollider;
+	private Collider2D _targetCollider;
+
 	private void Awake()
 	{
 		OriginPosition = transform.position;
+		_selfCollider = GetComponent<Collider2D>();
 
 		if (_patrolPoints != null)
 		{
@@ -81,6 +86,7 @@ public class EnemyFSM : MonoBehaviour
 		{
 			Target = player.transform;
 			TargetDamageable = player.GetComponent<IDamageable>();
+			_targetCollider = player.GetComponent<Collider2D>();
 		}
 		Debug.Log($"[FSM] Init 완료, PatrolPoints: {_patrolPoints?.Count}");
 
@@ -138,6 +144,16 @@ public class EnemyFSM : MonoBehaviour
 		return Vector2.Distance(transform.position, Target.position);
 	}
 
+	/// <summary>
+	/// 타겟과의 콜라이더 간격 (근접 공격 판정용). 타겟 콜라이더가 없으면 루트 거리로 대체
+	/// </summary>
+	public float GetGapToTarget()
+	{
+		if (Target == null) return float.MaxValue;
+		if (_targetCollider == null) return GetDistanceToTarget();
+		return CombatDistance.GetGap(_selfCollider, transform.position, _targetCollider);
+	}
+
 	private void OnDrawGizmosSelected()
 	{
 		Gizmos.color = Color.yellow;
@@ -145,8 +161,5 @@ public class EnemyFSM : MonoBehaviour
 
 		Gizmos.color = Color.red;
 		Gizmos.DrawWireSphere(transform.position, _attackRange);
-
-		Gizmos.color = Color.magenta;
-		Gizmos.DrawWireSphere(transform.position, _meleeRange);
 	}
 }

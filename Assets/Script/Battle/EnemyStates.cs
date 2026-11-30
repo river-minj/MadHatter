@@ -187,8 +187,9 @@ public class EnemyAttackState : IEnemyState
 			return;
 		}
 
-		// 아직 근접 거리(MeleeRange) 밖이면 계속 접근 (허공에 헛스윙하는 것처럼 보이는 것 방지)
-		if (distance > _fsm.MeleeRange)
+		// 몸(콜라이더)이 아직 붙지 않았으면 계속 접근 (허공에 헛스윙 방지)
+		// 루트 거리 대신 콜라이더 간격을 써서 위/아래/옆 어느 방향에서 접근해도 같은 기준으로 공격
+		if (_fsm.GetGapToTarget() > _fsm.MeleeGap)
 		{
 			Vector2 approachDirection = (_fsm.Target.position - _controller.transform.position).normalized;
 			_controller.MoveTo(approachDirection);
