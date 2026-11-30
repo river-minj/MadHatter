@@ -198,6 +198,11 @@ SaveData
 - 데이터 계층에서 Hierarchy에 배치되는 것은 DataManager뿐 (MonoBehaviour, 코루틴 사용)
 - Database는 일반 C# 클래스 싱글톤 — DataManager가 CreateInstance로 생성, Hierarchy 배치 불필요
 - MonoBehaviour 사용 기준: Unity 엔진 기능(렌더링, 물리, 코루틴, Inspector)이 필요한 경우만
+- static 유틸은 기능별 파일로 분리, 단일 `Utils.cs`에 모으지 않음 (응집도 유지, 잡동사니 클래스 방지)
+  - 특정 기능 전용 → 해당 기능 폴더 (예: `Battle/CombatDistance.cs`)
+  - 여러 기능이 쓰는 범용 → `Util/` 폴더에 주제 하나당 파일 하나 (예: `Util/KoreanParticle.cs`)
+  - 확장 메서드 → 대상 타입별로 묶음 (예: `Util/VectorExtensions.cs`)
+  - 판단 기준: "이 함수가 없어지면 어느 기능이 영향받나?" — 한 기능이면 그 기능 폴더, 여러 기능이면 `Util/`
 - Save/Load 진입점은 GameManager, 실제 파일 I/O는 GameSystem(static 유틸)에 위임
 - LoadGame은 반드시 DataManager 로드 완료 후 호출 (Database 인스턴스 필요, InventorySlot 등에서 참조)
 - LoadGame 시 ApplyData 호출 순서 주의: 이벤트 기반 자동저장 구독이 있는 매니저(Inventory 등)는 다른 매니저 복원 이후에 호출, 현재 순서: - PlayerInfo → Quest → Companion → Inventory
