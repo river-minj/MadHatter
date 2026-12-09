@@ -154,6 +154,7 @@ public class EnemyFSM : MonoBehaviour
 		return CombatDistance.GetGap(_selfCollider, transform.position, _targetCollider);
 	}
 
+#if UNITY_EDITOR
 	private void OnDrawGizmosSelected()
 	{
 		Gizmos.color = Color.yellow;
@@ -162,4 +163,5 @@ public class EnemyFSM : MonoBehaviour
 		Gizmos.color = Color.red;
 		Gizmos.DrawWireSphere(transform.position, _attackRange);
 	}
+#endif
 }
