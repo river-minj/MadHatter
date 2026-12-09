@@ -87,6 +87,8 @@ Sorting Layer (위 → 아래 = 먼저 → 나중에 그려짐):
 설정 규칙:
 - **Project Settings > Graphics**: Transparency Sort Mode `Custom Axis`, Axis `(0, 1, 0)` (Built-in 파이프라인)
 - **Deco 타일맵**: Tilemap Renderer Mode `Individual` (Chunk는 타일맵 전체가 한 덩어리로 정렬됨), Layer `Character`, Order 0
+- **Individual 타일의 정렬 기준점 = 칸 위치 + Tile Anchor** (스프라이트 피벗은 정렬에 안 쓰이고, 기준점에 그림의 어느 지점을 붙일지만 정함 — 2026-12-09 실험으로 확인). 그래서 Deco 타일맵은 Tile Anchor `(0.5, 0)` + Deco용 스프라이트 피벗 `(0.5, 0)` → 그림 위치는 그대로, 정렬 기준은 칸 바닥(밑동). 앵커가 중앙이면 그림 바닥보다 0.5칸 위에서 앞뒤가 바뀌어 1칸짜리 사과나무는 아래 절반에서 캐릭터가 앞에 그려졌음
+  - 적용: Map01 Deco, 스프라이트 `roguelikeSheet_transparent_519`(사과나무)·`_578`(덤불), `1775563734620-3_6`(꽃)·`_400`(표지판), `Trees_Merged_0/_2`(침엽수). Deco에 새 스프라이트를 쓰면 피벗을 바닥으로 맞출 것
 - **여러 칸짜리 오브젝트(나무 등)**: 스프라이트 하나로 합치고 Pivot을 밑동(땅에 닿는 지점)에 Custom 지정 → 타일로 배치
 - **캐릭터/NPC**: 루트에 `SortingGroup`(Layer `Character`, Order 0), 루트 transform 위치 = 발밑. Spine(MeshRenderer)은 SortingGroup 없이는 bounds 중심(몸통) 기준으로 정렬되므로 필수
 - **단일 SpriteRenderer**: SortingGroup 대신 Sprite Sort Point `Pivot` + 피벗을 발밑에 두는 것도 허용
