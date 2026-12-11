@@ -114,6 +114,8 @@ Sorting Layer (위 → 아래 = 먼저 → 나중에 그려짐):
 - 검토한 대안: 나무를 SpriteRenderer 오브젝트로 배치 + 스크립트 유지 → 타일 팔레트 배치 불가, 정렬 대상마다 스크립트 부착 필요하여 기각
 - `ObjectSortingOrder.cs`는 `[Obsolete]` 레거시로 보존 (학습 기록용, 사용처 없음 — 다시 부착 금지)
 
+**드로우콜 (아틀라스)** (2026-12-11): Y-Sort로 섞이는 Sprite 캐릭터(고블린·슬라임·NPC 텍스처 9개)를 기존 `Atlas_Tiles`에 추가. 같은 텍스처여야 나무(Tilemap Individual)와 캐릭터(SpriteRenderer)가 한 Draw Dynamic으로 묶임 — 별도 캐릭터 아틀라스는 나무↔캐릭터 사이가 끊겨 기각. Spine(플레이어·동료)은 머티리얼이 달라 대상 아님. 측정(Map01, Batches/SetPass): 시작 위치 11/10 → 10/9, 고블린 구역 12/11 → 8/7. 새 Y-Sort 스프라이트 추가 시 `Atlas_Tiles` Packables에 파일 단위로 넣고 페이지 1장 유지 확인
+
 ### 동료 추종 시스템
 
 `PlayerTrailRecorder`가 플레이어 이동 위치를 0.15 유닛 간격으로 원형 버퍼(최대 1000개)에 기록합니다. `CompanionController`는 이 버퍼를 설정된 간격으로 읽어 동일한 경로를 따라 이동합니다. 동료는 A/B 두 열로 나뉘며 맵 전환 시 `CompanionManager`를 통해 플레이어 기준 상대 스케일이 업데이트됩니다.
