@@ -18,6 +18,7 @@ public class CameraController : MonoBehaviour
     private Bounds? _currentBounds;
     private Vector3 _uiOffset = Vector3.zero;
     private Vector3 _shakeOffset = Vector3.zero;
+    private Vector3 _followCamPosition = Vector3.zero; // 카메라의 현재 추적 위치
     private Coroutine _shakeCoroutine;
 
 	private void Awake()
@@ -40,7 +41,9 @@ public class CameraController : MonoBehaviour
             }
 
         }
-    }
+
+        _followCamPosition = transform.position; // 초기 위치 설정
+	}
 
     void LateUpdate()
     {
@@ -59,15 +62,15 @@ public class CameraController : MonoBehaviour
 		// UI 오프셋은 경계 클램핑 이후 적용 (맵 경계에 막히지 않도록)
 		targetPosition += _uiOffset;
 
-        //부드럽게 이동
-        Vector3 smoothedPosition = Vector3.Lerp(transform.position, targetPosition, _smoothSpeed * Time.deltaTime);
+		//부드럽게 이동
+		_followCamPosition = Vector3.Lerp(_followCamPosition, targetPosition, _smoothSpeed * Time.deltaTime);
 
         // 서브픽셀 아티팩트 방지: 카메라 위치를 픽셀 그리드에 스냅
         float pixelSize = _cam.orthographicSize * 2f / Screen.height;
-        smoothedPosition.x = Mathf.Round(smoothedPosition.x / pixelSize) * pixelSize;
-        smoothedPosition.y = Mathf.Round(smoothedPosition.y / pixelSize) * pixelSize;
+		_followCamPosition.x = Mathf.Round(_followCamPosition.x / pixelSize) * pixelSize;
+		_followCamPosition.y = Mathf.Round(_followCamPosition.y / pixelSize) * pixelSize;
 
-        transform.position = smoothedPosition + _shakeOffset;
+        transform.position = _followCamPosition + _shakeOffset;
     }
 
     public void Shake(float duration, float magnitude)
@@ -157,5 +160,6 @@ public class CameraController : MonoBehaviour
 		targetPosition.y = Mathf.Round(targetPosition.y / pixelSize) * pixelSize;
 
 		transform.position = targetPosition;
+        _followCamPosition = targetPosition;
 	}
 }
